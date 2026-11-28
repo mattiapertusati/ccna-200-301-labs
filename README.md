@@ -26,7 +26,7 @@ Each lab directory follows a consistent, self-contained format:
 - `README.md` — Lab objectives, IP addressing table, configuration highlights, and verification outputs.
 - `topology.png` — Visual diagram of the network topology.
 - `*.pkt` — Working Cisco Packet Tracer project file with saved configurations.
-- `running-configs.txt` *(or `configs/`)* — Full Cisco IOS `show running-config` exports for every device.
+- `running-configs.txt` — Full Cisco IOS `show running-config` exports for every device.
 
 ---
 
