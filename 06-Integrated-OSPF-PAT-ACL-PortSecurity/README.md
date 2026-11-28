@@ -1,43 +1,41 @@
-# CCNA 200-301 v1.1 — Hands-On Networking Labs
+# Lab 06 — Integrated OSPFv2, PAT, Extended Named ACL & Port Security
 
-A structured portfolio of Cisco Packet Tracer laboratories, Cisco IOS configurations, and network automation exercises built to master the **Cisco CCNA 200-301 v1.1** exam blueprint.
-
-Each laboratory focuses on real-world enterprise configuration, verification (`show` commands), and troubleshooting skills.
-
----
-
-## Lab Index
-
-| # | Laboratory | Key Technologies & Topics | Status |
-| :---: | :--- | :--- | :---: |
-| **01** | [01-Switching-VLAN-STP-EtherChannel](./01-Switching-VLAN-STP-EtherChannel) | VLANs, 802.1Q Trunking, Native VLAN, STP/RSTP, LACP EtherChannel | ✅ Completed |
-| **02** | [02-Routing-Static-OSPF-EIGRP](./02-Routing-Static-OSPF-EIGRP) | Static & Default Routing, Floating Static Routes, OSPFv2, EIGRP, Inter-VLAN | ✅ Completed |
-| **03** | [03-IPv6-HSRP-ACL](./03-IPv6-HSRP-ACL) | IPv6 Addressing & Routing, FHRP (HSRP), Standard & Extended ACLs | ✅ Completed |
-| **04** | [04-Services-NAT-DHCP-L2-Security](./04-Services-NAT-DHCP-L2-Security) | NAT/PAT, DHCP Server & Relay, SSHv2, Port Security, DHCP Snooping, DAI | ✅ Completed |
-| **05** | [05-Network-Automation-JSON-API](./05-Network-Automation-JSON-API) | SDN Concepts, REST APIs (CRUD), JSON Data Structures, Automation Basics | ✅ Completed |
-| **06** | [06-Integrated-OSPF-PAT-ACL-PortSecurity](./06-Integrated-OSPF-PAT-ACL-PortSecurity) | Integrated PBQ Lab: OSPFv2 (Area 0 & Passive Interfaces), PAT Overload, Extended Named ACL, Port Security | ✅ Completed |
+## Overview
+An integrated, PBQ-style Cisco Packet Tracer laboratory combining core **CCNA 200-301 v1.1** routing, IP services, and Layer 2/Layer 3 security tasks in a compact enterprise branch-to-ISP scenario.
 
 ---
 
-## Repository Structure
-
-Each lab directory follows a consistent, self-contained format:
-
-- `README.md` — Lab objectives, IP addressing table, configuration highlights, and verification outputs.
-- `topology.png` — Visual diagram of the network topology.
-- `*.pkt` — Working Cisco Packet Tracer project file with saved configurations.
-- `running-configs.txt` *(or `configs/`)* — Full Cisco IOS `show running-config` exports for every device.
+## Topology
+![Topology](./topology.png)
 
 ---
 
-## Tools & Environment
+## IP Addressing Table
 
-- **Simulation:** Cisco Packet Tracer
-- **Operating System:** Cisco IOS CLI
-- **Automation & Data Formats:** JSON, REST APIs
+*(Update the interfaces and subnets below to match your saved `.pkt` topology)*
+
+| Device | Interface | IP Address / Mask | Default Gateway / Role |
+| :--- | :--- | :--- | :--- |
+| **R1 (Branch)** | `GigabitEthernet0/0` | `192.168.10.1/24` | Inside LAN Gateway (`ip nat inside`) |
+| **R1 (Branch)** | `GigabitEthernet0/1` | `203.0.113.1/30` | Outside WAN Link (`ip nat outside`) |
+| **ISP** | `GigabitEthernet0/0` | `203.0.113.2/30` | WAN Link to R1 |
+| **ISP** | `GigabitEthernet0/1` | `8.8.8.1/24` | Public Server Network |
+| **SW1** | `GigabitEthernet0/1` | L2 Access (VLAN 10) | Port Security Enabled |
+| **PC1** | `FastEthernet0` | `192.168.10.10/24` | `192.168.10.1` |
+| **Web Server** | `FastEthernet0` | `8.8.8.8/24` | `8.8.8.1` |
 
 ---
 
-## License
+## Implemented Technologies & Key Configurations
 
-This repository is distributed under the [MIT License](./LICENSE).
+### 1. OSPFv2 (Single-Area)
+- Enabled single-area **OSPFv2 (Area 0)** across transit links.
+- Configured `passive-interface` on LAN-facing interfaces to suppress unnecessary Hello packets while still advertising internal networks.
+- Propagated default routing where required (`default-information originate`).
+
+```cisco
+router ospf 1
+ router-id 1.1.1.1
+ passive-interface GigabitEthernet0/0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 203.0.113.0 0.0.0.3 area 0
